@@ -1,0 +1,79 @@
+# Vuln Triage
+
+A security analyst sees their organization's vulnerabilities and asks an AI agent what to
+fix first. The agent can propose a remediation; nothing changes until a person approves it.
+
+**Work in progress.** Done: database, organization isolation, seed, API, sync,
+agent. Next: evals, frontend.
+
+## Run it
+
+Needs Node 24 and Docker.
+
+```bash
+npm install
+cp api/.env.example api/.env
+docker compose up -d --wait
+npm run seed    # creates the tables and loads the test data; run it again to reset
+npm run sync    # gets KEV and EPSS data for the CVEs; run it daily
+# For the chat, put a free Gemini key in api/.env (https://aistudio.google.com/apikey)
+npm run dev     # the API, on http://localhost:3333
+npm test
+```
+
+## Test users
+
+| Organization | Email | Password |
+|---|---|---|
+| Acme Retail | `ana@acme.test` | `password123` |
+| Globex Health | `bruno@globex.test` | `password123` |
+
+## API
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/login` | Email and password in, token out |
+| `POST /api/chat` | `{"messages": [{"role": "user", "content": "What should we fix first?"}]}` |
+| `GET /api/findings` | Filters: `kev`, `overdue`, `minEpss`, `status`, `hostname`. Paging: `page`, `perPage` (max 100) |
+| `GET /api/proposals` | The organization's proposals and their findings |
+| `POST /api/proposals/:id/approve` | Moves the proposal's open findings to `remediation_scheduled` |
+| `POST /api/proposals/:id/reject` | Changes no finding |
+
+All but login need the header `Authorization: Bearer <token>`. No endpoint accepts an
+organization: it always comes from the logged-in user. To approve proposal 1:
+
+```bash
+TOKEN=$(curl -s localhost:3333/api/login --json '{"email":"ana@acme.test","password":"password123"}' | jq -r .token)
+curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $TOKEN"
+```
+
+## Key decisions
+
+- **Postgres enforces organization isolation**, with row-level security. Code calls
+  `withOrganization(id, …)` ([source](api/app/services/with_organization.ts)), and Postgres
+  hides every other organization's rows. If someone forgets to call it, they get no data
+  rather than everyone's.
+- **Two database logins make that work.** The API uses the restricted `app` login. Only
+  migrations, the seed and the sync use `owner`, which row-level security doesn't limit.
+- **The agent is limited by code, not by its prompt.** It has three tools: search findings,
+  get a CVE, propose a remediation. None approves a proposal or takes an organization, so the
+  worst a prompt injection can do is create a pending proposal, which a person can reject.
+  The prompt also tells the agent to treat notes as data.
+- **`get_cve` only answers for CVEs the organization has.** Otherwise the answer would reveal
+  what another organization has.
+- **Gemini Helium**, because it has a free tier. On that tier Google may use prompts to
+  improve its products: fine for this made-up data, but real data needs a paid key.
+  Its free limit is low: Google reported 20 requests a day, and one question takes 2 or 3.
+- **A decision is final.** Approving or rejecting a proposal twice answers 409. Approving
+  skips findings that were resolved in the meantime, so it never reopens one.
+- **A failed sync keeps the old data.** Each source is downloaded and checked in full, then
+  saved with one SQL statement. 429 and 5xx are retried with growing waits. If one source
+  is down, the other still updates and the command exits with an error.
+- **The optional NVD data is skipped.** KEV and EPSS are enough to decide what to fix first.
+- **One migration in plain SQL**, so the whole data model can be read in
+  [one file](api/database/migrations/1798000000000_create_tables.ts).
+
+## AI tools and reused code
+
+Built with Claude Code. The isolation approach and parts of the AdonisJS setup are
+simplified from an earlier practice project of mine, also built with Claude Code.

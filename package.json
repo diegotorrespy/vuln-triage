@@ -1,0 +1,14 @@
+{
+  "name": "vuln-triage",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "workspaces": ["api"],
+  "scripts": {
+    "dev": "npm run dev -w api",
+    "seed": "npm run seed -w api",
+    "sync": "npm run sync -w api",
+    "test": "npm test -w api",
+    "lint": "npm run lint -w api",
+    "typecheck": "npm run typecheck -w api"
+  }
+}
