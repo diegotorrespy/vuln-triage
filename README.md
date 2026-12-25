@@ -3,12 +3,9 @@
 A security analyst sees their organization's vulnerabilities and asks an AI agent what to
 fix first. The agent can propose a remediation; nothing changes until a person approves it.
 
-**Work in progress.** Done: database, organization isolation, seed, API, sync,
-agent, evals. Next: frontend.
-
 ## Run it
 
-Needs Node 24 and Docker.
+Needs Docker and Node 24 (with nvm, run `nvm use` first; the API doesn't start on Node 22).
 
 ```bash
 npm install
@@ -17,7 +14,7 @@ docker compose up -d --wait
 npm run seed    # creates the tables and loads the test data; run it again to reset
 npm run sync    # gets KEV and EPSS data for the CVEs; run it daily
 # For the chat, put a free Gemini key in api/.env (https://aistudio.google.com/apikey)
-npm run dev     # the API, on http://localhost:3333
+npm run dev     # the page on http://localhost:3000, and the API on port 3333
 npm run eval    # asks the real agent 4 questions and checks the answers
 npm test
 ```
@@ -70,6 +67,10 @@ curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $T
 - **A failed sync keeps the old data.** Each source is downloaded and checked in full, then
   saved with one SQL statement. 429 and 5xx are retried with growing waits. If one source
   is down, the other still updates and the command exits with an error.
+- **The page only talks to Nuxt**, which passes `/api` on to AdonisJS, so the API needs no
+  CORS setup. The login token is only kept in memory: reloading the page logs you out.
+- **The page has no automated tests.** I checked it by hand in the browser and spent the
+  testing time on isolation, the sync and the agent.
 - **The optional NVD data is skipped.** KEV and EPSS are enough to decide what to fix first.
 - **One migration in plain SQL**, so the whole data model can be read in
   [one file](api/database/migrations/1798000000000_create_tables.ts).
