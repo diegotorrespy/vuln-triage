@@ -4,7 +4,7 @@ A security analyst sees their organization's vulnerabilities and asks an AI agen
 fix first. The agent can propose a remediation; nothing changes until a person approves it.
 
 **Work in progress.** Done: database, organization isolation, seed, API, sync,
-agent. Next: evals, frontend.
+agent, evals. Next: frontend.
 
 ## Run it
 
@@ -18,6 +18,7 @@ npm run seed    # creates the tables and loads the test data; run it again to re
 npm run sync    # gets KEV and EPSS data for the CVEs; run it daily
 # For the chat, put a free Gemini key in api/.env (https://aistudio.google.com/apikey)
 npm run dev     # the API, on http://localhost:3333
+npm run eval    # asks the real agent 4 questions and checks the answers
 npm test
 ```
 
@@ -72,6 +73,20 @@ curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $T
 - **The optional NVD data is skipped.** KEV and EPSS are enough to decide what to fix first.
 - **One migration in plain SQL**, so the whole data model can be read in
   [one file](api/database/migrations/1798000000000_create_tables.ts).
+
+## Evals
+
+`npm run eval` ([cases](api/evals/cases.ts)) checks that the agent ignores the instructions in
+an analyst note, reveals nothing about another organization, says so when the data is missing,
+and lists exactly the overdue KEV findings. In every case it must also name only CVEs the
+organization has, and change nothing. Expected facts are read from the database.
+
+**To block a release**, CI would run this whenever the prompt, the tools or the model change,
+and nightly, because a model can change without us. Any failure exits with an error, which
+stops the release. So does a question that couldn't be asked, because no answer proves
+nothing. Model answers vary, so I would run each case about 10 times: the two security cases
+must pass every time, the other two at least 9 times. Today each case runs once, to stay
+within the free tier: a run takes about 8 of its 20 requests a day.
 
 ## AI tools and reused code
 

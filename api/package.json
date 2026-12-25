@@ -6,12 +6,14 @@
     "dev": "node ace serve --watch",
     "seed": "node ace migration:run --connection=owner && node ace db:seed --connection=owner",
     "sync": "node ace sync",
+    "eval": "node ace eval",
     "test": "node ace test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "imports": {
     "#controllers/*": "./app/controllers/*.js",
+    "#evals/*": "./evals/*.js",
     "#middleware/*": "./app/middleware/*.js",
     "#models/*": "./app/models/*.js",
     "#services/*": "./app/services/*.js",

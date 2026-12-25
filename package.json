@@ -7,6 +7,7 @@
     "dev": "npm run dev -w api",
     "seed": "npm run seed -w api",
     "sync": "npm run sync -w api",
+    "eval": "npm run eval -w api",
     "test": "npm test -w api",
     "lint": "npm run lint -w api",
     "typecheck": "npm run typecheck -w api"
