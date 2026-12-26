@@ -7,10 +7,7 @@ server.errorHandler(() => import('../app/exception_handler.js'))
 server.use([() => import('#middleware/force_json_middleware')])
 
 /** Runs on every request that matches a route. */
-router.use([
-  () => import('@adonisjs/core/bodyparser_middleware'),
-  () => import('@adonisjs/auth/initialize_auth_middleware'),
-])
+router.use([() => import('@adonisjs/core/bodyparser_middleware')])
 
 /** Runs only on routes that ask for it. */
 export const middleware = router.named({

@@ -22,20 +22,6 @@ export default class extends BaseSchema {
         password        text NOT NULL
       );
 
-      -- Login tokens, in the format AdonisJS auth expects.
-      CREATE TABLE auth_access_tokens (
-        id           integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-        tokenable_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
-        type         text NOT NULL,
-        name         text,
-        hash         text NOT NULL,
-        abilities    text NOT NULL,
-        created_at   timestamptz,
-        updated_at   timestamptz,
-        last_used_at timestamptz,
-        expires_at   timestamptz
-      );
-
       -- Public data, shared by all organizations. The sync fills everything but the id.
       CREATE TABLE cves (
         id              text PRIMARY KEY,
@@ -114,7 +100,6 @@ export default class extends BaseSchema {
     // What the API's role may do. Anything not listed here is refused.
     this.schema.raw(`
       GRANT SELECT ON organizations, users, cves, assets, findings, proposals, proposal_findings TO app;
-      GRANT SELECT, INSERT, UPDATE, DELETE ON auth_access_tokens TO app;
       GRANT UPDATE (status) ON findings TO app;
       GRANT INSERT, UPDATE ON proposals TO app;
       GRANT INSERT ON proposal_findings TO app;
@@ -123,8 +108,7 @@ export default class extends BaseSchema {
 
   async down() {
     this.schema.raw(`
-      DROP TABLE proposal_findings, proposals, findings, assets, cves,
-        auth_access_tokens, users, organizations
+      DROP TABLE proposal_findings, proposals, findings, assets, cves, users, organizations
     `)
   }
 }

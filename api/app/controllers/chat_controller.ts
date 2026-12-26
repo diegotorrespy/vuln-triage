@@ -21,8 +21,8 @@ export default class ChatController {
   constructor(private gemini: Gemini) {}
 
   /** The page sends the whole conversation each time; the API stores none of it. */
-  async store({ auth, request }: HttpContext) {
+  async store({ user, request }: HttpContext) {
     const { messages } = await request.validateUsing(chatValidator)
-    return askAgent(this.gemini, auth.getUserOrFail().organizationId, messages)
+    return askAgent(this.gemini, user.organizationId, messages)
   }
 }

@@ -69,6 +69,9 @@ curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $T
   is down, the other still updates and the command exits with an error.
 - **The page only talks to Nuxt**, which passes `/api` on to AdonisJS, so the API needs no
   CORS setup. The login token is only kept in memory: reloading the page logs you out.
+- **The login token is a JWT**, signed with `APP_KEY` and valid for 8 hours. The user and
+  organization are inside it, so checking it needs no database query. The trade-off: one
+  token can't be cancelled early, only all of them, by changing `APP_KEY`.
 - **The page has no automated tests.** I checked it by hand in the browser and spent the
   testing time on isolation, the sync and the agent.
 - **The optional NVD data is skipped.** KEV and EPSS are enough to decide what to fix first.

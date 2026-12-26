@@ -2,9 +2,11 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import db from '@adonisjs/lucid/services/db'
 import type { ApiClient } from '@japa/api-client'
 import { test } from '@japa/runner'
+import { SignJWT, UnsecuredJWT } from 'jose'
 import type { Finding } from '#services/findings'
 import { createProposal, type Proposal } from '#services/proposals'
 import { withOrganization } from '#services/with_organization'
+import env from '#start/env'
 
 const ACME = 1
 const GLOBEX = 2
@@ -60,6 +62,33 @@ test.group('API', (group) => {
       client.post('/api/proposals/1/reject'),
     ])
     for (const response of responses) response.assertStatus(401)
+  })
+
+  test('forged and expired tokens are refused', async ({ client }) => {
+    const bruno = { id: 2, organizationId: GLOBEX }
+    const sign = (secret: string, expires: string) =>
+      new SignJWT(bruno)
+        .setProtectedHeader({ alg: 'HS256' })
+        .setExpirationTime(expires)
+        .sign(new TextEncoder().encode(secret))
+    const appKey = env.get('APP_KEY').release()
+
+    // Ana's real token, with the organization inside changed to Bruno's.
+    const anas = await login(client, 'ana@acme.test')
+    const [header, , signature] = anas.split('.')
+    const changed = Buffer.from(JSON.stringify({ ...bruno, exp: 9999999999 })).toString('base64url')
+
+    const tokens = {
+      valid: await sign(appKey, '1 hour'),
+      expired: await sign(appKey, '1 second ago'),
+      otherKey: await sign('another-key-that-is-long-enough-to-use', '1 hour'),
+      unsigned: new UnsecuredJWT(bruno).setExpirationTime('1 hour').encode(),
+      changed: `${header}.${changed}.${signature}`,
+    }
+    for (const [name, token] of Object.entries(tokens)) {
+      const response = await client.get('/api/findings').bearerToken(token)
+      response.assertStatus(name === 'valid' ? 200 : 401)
+    }
   })
 
   test('findings are paginated, most urgent first', async ({ client, assert }) => {
