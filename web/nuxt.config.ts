@@ -15,5 +15,7 @@ export default defineNuxtConfig({
       bodyAttrs: { class: 'bg-slate-100 text-sm text-slate-800' },
     },
   },
+  // So that `npm run typecheck` also reads the browser tests.
+  typescript: { nodeTsConfig: { include: ['../playwright.config.ts', '../tests/**/*'] } },
   telemetry: false,
 })

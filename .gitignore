@@ -7,3 +7,5 @@ build
 .adonisjs
 .nuxt
 .output
+playwright-report
+test-results

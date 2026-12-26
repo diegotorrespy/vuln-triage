@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "postinstall": "nuxt prepare",
+    "test:e2e": "playwright test",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
@@ -12,6 +13,7 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

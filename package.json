@@ -9,6 +9,7 @@
     "sync": "npm run sync -w api",
     "eval": "npm run eval -w api",
     "test": "npm test -w api",
+    "test:e2e": "npm run test:e2e -w web",
     "lint": "npm run lint -w api",
     "typecheck": "npm run typecheck --workspaces"
   },

@@ -16,7 +16,8 @@ npm run sync    # gets KEV and EPSS data for the CVEs; run it daily
 # For the chat, put a free Gemini key in api/.env (https://aistudio.google.com/apikey)
 npm run dev     # the page on http://localhost:3000, and the API on port 3333
 npm run eval    # asks the real agent 4 questions and checks the answers
-npm test
+npm test          # the API
+npm run test:e2e  # the page, in your installed Google Chrome; needs the seed and the sync
 ```
 
 ## Test users
@@ -72,8 +73,8 @@ curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $T
 - **The login token is a JWT**, signed with `APP_KEY` and valid for 8 hours. The user and
   organization are inside it, so checking it needs no database query. The trade-off: one
   token can't be cancelled early, only all of them, by changing `APP_KEY`.
-- **The page has no automated tests.** I checked it by hand in the browser and spent the
-  testing time on isolation, the sync and the agent.
+- **The browser tests script the chat and the proposals**, so they need no Gemini key and
+  change no data. The login and the findings are real. The evals test the real agent.
 - **The optional NVD data is skipped.** KEV and EPSS are enough to decide what to fix first.
 - **One migration in plain SQL**, so the whole data model can be read in
   [one file](api/database/migrations/1798000000000_create_tables.ts).
