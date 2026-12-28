@@ -11,6 +11,7 @@ const evalCase: EvalCase = {
   tools: ['search_findings'],
   must: ['CVE-2021-44228'],
   mustNot: [/globex/i],
+  minPassRate: 1,
 }
 
 const search: Step = { type: 'function_call', id: '1', name: 'search_findings', arguments: {} }

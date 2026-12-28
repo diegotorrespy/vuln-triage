@@ -20,7 +20,7 @@ export default defineConfig({
         password: env.get('DB_PASSWORD').release(),
       },
     },
-    // Sees everything. Only for migrations, the seed and the sync.
+    // Sees everything, so the API never uses it. For migrations, seed, sync, evals and tests.
     owner: {
       client: 'pg',
       connection: {

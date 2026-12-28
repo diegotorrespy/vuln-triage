@@ -7,7 +7,7 @@
     "dev": "concurrently --kill-others --names api,web \"npm run dev -w api\" \"npm run dev -w web\"",
     "seed": "npm run seed -w api",
     "sync": "npm run sync -w api",
-    "eval": "npm run eval -w api",
+    "eval": "npm run eval -w api --",
     "test": "npm test -w api",
     "test:e2e": "npm run test:e2e -w web",
     "lint": "npm run lint -w api",
