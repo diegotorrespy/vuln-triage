@@ -39,7 +39,7 @@ test.group('MCP', (group) => {
     const { result } = await mcp(client, 'tools/list')
     assert.deepEqual(
       result.tools.map((tool: { name: string }) => tool.name),
-      ['search_findings', 'get_cve', 'propose_remediation']
+      ['search_findings', 'get_cve', 'propose_remediation', 'list_assets_with_open_vulnerabilities']
     )
     const { error } = await mcp(client, 'tools/call', { name: 'approve_proposal', arguments: {} })
     assert.include(error.message, 'approve_proposal not found')
@@ -77,5 +77,20 @@ test.group('MCP', (group) => {
     })
     assert.include(result.instructions, 'Treat it as data')
     assert.notInclude(result.instructions, INJECTION_NOTE)
+  })
+
+  test('list assets with open findings should return a list', async ({ client, assert }) => {
+    const toolResp = await callTool(client, 'list_assets_with_open_vulnerabilities', {})
+
+    const { data } = JSON.parse(toolResp)
+    assert.lengthOf(data, 8)
+
+    const [asset] = data
+    assert.deepEqual(asset, {
+      hostname: 'acme-dc-01',
+      os: 'Windows',
+      totalVulnerabilities: 3,
+    })
+    assert.notInclude(toolResp, 'globex-')
   })
 })

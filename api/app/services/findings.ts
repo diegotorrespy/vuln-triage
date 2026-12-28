@@ -31,6 +31,12 @@ export interface Finding {
   epssPercentile: number | null
 }
 
+export interface Assets {
+  hostname: string
+  os: string
+  totalVulnerabilities: number
+}
+
 /** One page of an organization's findings, most urgent first: KEV, then highest EPSS. */
 export function searchFindings(organizationId: number, filters: Infer<typeof findingFilters>) {
   const { kev, overdue, minEpss, status, hostname, page = 1, perPage = 10 } = filters
@@ -65,6 +71,22 @@ export function searchFindings(organizationId: number, filters: Infer<typeof fin
 
     const result = await query.paginate(page, perPage)
     return { data: result.all() as Finding[], total: result.total, page, perPage }
+  })
+}
+
+export function listAssetsWithOpenVulnerabilities(organizationId: number) {
+  return withOrganization(organizationId, async (trx) => {
+    const query = trx
+      .from('assets')
+      .join('findings', 'findings.asset_id', 'assets.id')
+      .select('assets.hostname', 'assets.os', db.raw('count(*)::int as "totalVulnerabilities"'))
+      .where('findings.status', 'open')
+      .groupBy('assets.hostname', 'assets.os')
+      .orderBy('totalVulnerabilities', 'desc')
+      .orderBy('assets.hostname')
+
+    const result = await query
+    return { data: result as Assets[] }
   })
 }
 

@@ -76,7 +76,7 @@ test.group('Agent', (group) => {
   test('has no tool to approve, and none that takes an organization', ({ assert }) => {
     assert.deepEqual(
       tools.map((tool) => tool.name),
-      ['search_findings', 'get_cve', 'propose_remediation']
+      ['search_findings', 'get_cve', 'propose_remediation', 'list_assets_with_open_vulnerabilities']
     )
     assert.notMatch(JSON.stringify(tools.map((tool) => tool.parameters)), /organization|tenant/i)
   })

@@ -1,6 +1,11 @@
 import { Exception } from '@adonisjs/core/exceptions'
 import vine, { errors } from '@vinejs/vine'
-import { findingFilters, getCve, searchFindings } from '#services/findings'
+import {
+  findingFilters,
+  getCve,
+  listAssetsWithOpenVulnerabilities,
+  searchFindings,
+} from '#services/findings'
 import { createProposal } from '#services/proposals'
 
 /**
@@ -59,6 +64,13 @@ export const tools = [
       required: ['findingIds', 'reason'],
     },
   },
+  {
+    type: 'function' as const,
+    name: 'list_assets_with_open_vulnerabilities',
+    description:
+      'List the organization’s assets with open vulnerabilities, highest total first. Returns hostname, os and totalVulnerabilities. Use it to find which machines have the most open vulnerabilities.',
+    parameters: { type: 'object', properties: {} },
+  },
 ]
 
 const cveValidator = vine.create({ cveId: vine.string() })
@@ -83,6 +95,8 @@ async function run(organizationId: number, name: string, input: unknown): Promis
       const proposalId = await createProposal(organizationId, findingIds, reason)
       return { proposalId, status: 'pending', next: 'A person has to approve it' }
     }
+    case 'list_assets_with_open_vulnerabilities':
+      return listAssetsWithOpenVulnerabilities(organizationId)
     default:
       return { error: `There is no tool called ${name}` }
   }
