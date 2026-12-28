@@ -79,7 +79,9 @@ pass rate, the command exits with an error, and that stops the release.
 
 ## How I used AI tools
 
-Claude Code wrote most of the code and tests. I chose what to build, went through the code
-with it part by part, and wrote the `list_assets_with_open_vulnerabilities` tool myself, with
-its hints. The isolation approach and parts of the AdonisJS setup are simplified from an
-earlier practice project of mine, also built with Claude Code.
+I used Claude Code to scaffold the project and then add the features step by step. It wrote
+most of the code, and I went through it part by part to check if there were missing pieces.
+I decided to change the original design to use JWT and to add browser tests with Playwright.
+I also asked it to write and run the tests for the API and the web page. I have also added 
+a short [CLAUDE.md](CLAUDE.md), so that Claude Code knows the security rules
+in any future work.
