@@ -33,6 +33,7 @@ npm run test:e2e  # the page, in your installed Google Chrome; needs the seed an
 |---|---|
 | `POST /api/login` | Email and password in, token out |
 | `POST /api/chat` | `{"messages": [{"role": "user", "content": "What should we fix first?"}]}` |
+| `/api/mcp` | The agent's three tools for other AI apps, over MCP |
 | `GET /api/findings` | Filters: `kev`, `overdue`, `minEpss`, `status`, `hostname`. Paging: `page`, `perPage` (max 100) |
 | `GET /api/proposals` | The organization's proposals and their findings |
 | `POST /api/proposals/:id/approve` | Moves the proposal's open findings to `remediation_scheduled` |
@@ -44,6 +45,12 @@ organization: it always comes from the logged-in user. To approve proposal 1:
 ```bash
 TOKEN=$(curl -s localhost:3333/api/login --json '{"email":"ana@acme.test","password":"password123"}' | jq -r .token)
 curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $TOKEN"
+```
+
+To use the tools from Claude Code, with the same `TOKEN`:
+
+```bash
+claude mcp add --transport http vuln-triage http://localhost:3333/api/mcp --header "Authorization: Bearer $TOKEN"
 ```
 
 ## Key decisions
@@ -58,6 +65,9 @@ curl -X POST localhost:3333/api/proposals/1/approve -H "Authorization: Bearer $T
   get a CVE, propose a remediation. None approves a proposal or takes an organization, so the
   worst a prompt injection can do is create a pending proposal, which a person can reject.
   The prompt also tells the agent to treat notes as data.
+- **The MCP server is one more route**, with the same login and the same code behind the tools.
+  The other AI doesn't get our agent's prompt, so what keeps it safe is the code. The token
+  lasts 8 hours; a real product would use OAuth.
 - **`get_cve` only answers for CVEs the organization has.** Otherwise the answer would reveal
   what another organization has.
 - **Gemini Helium**, because it has a free tier. On that tier Google may use prompts to
