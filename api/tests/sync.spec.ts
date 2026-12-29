@@ -27,19 +27,18 @@ test.group('Sync', (group) => {
   let requests: string[] = []
 
   /** Replaces the network: each request gets the next response, and the last one repeats. */
-  function respondWith(...responses: Array<() => Response>) {
+  function respondWith(...responses: Response[]) {
     requests = []
     globalThis.fetch = async (url) => {
       requests.push(String(url))
-      return responses[Math.min(requests.length, responses.length) - 1]()
+      const response = responses.length > 1 ? responses.shift()! : responses[0]
+      return response.clone() // A response can only be read once.
     }
   }
-  const json = (body: unknown) => () => Response.json(body)
+  const json = (body: unknown) => Response.json(body)
   /** An error that asks to wait, but not long enough to slow the tests down. */
-  const status =
-    (code: number, retryAfter = '0.001') =>
-    () =>
-      new Response('', { status: code, headers: { 'retry-after': retryAfter } })
+  const status = (code: number, retryAfter = '0.001') =>
+    new Response('', { status: code, headers: { 'retry-after': retryAfter } })
 
   group.each.teardown(() => {
     globalThis.fetch = realFetch
